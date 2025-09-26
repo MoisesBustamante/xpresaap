@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mensajes de Paz</title>
+
+  <!-- Configurar Tailwind para usar 'class' en dark mode -->
+  <script>
+    tailwind = window.tailwind || {};
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- FontAwesome CDN (asegura que los íconos se vean) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-pbR+4f3e3o6s2c+ckVfXq9Y3mJmXj1qj2Xo5H6o2N6+Yt6Zb1hZQFh6qQXg3gk7p3qz1kWn8GfYlH0c5X0vQmA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen">
+
+  <header class="max-w-3xl mx-auto p-4">
+  <div class="flex items-center justify-between">
+    <!-- Nombre de la app con íconos -->
+    <h1 class="text-3xl font-bold text-green-700 dark:text-green-300 flex items-center gap-1">
+      Expre<span class="text-4xl">💬</span>sa
+      <span class="text-green-500">App</span>
+    </h1>
+
+    <!-- Botón de tema + saludo -->
+    <div class="flex items-center gap-3">
+      <button id="btnTheme" onclick="toggleTema()" 
+        class="px-3 py-2 rounded-lg bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700">
+        <i id="iconTheme" class="fa-solid fa-moon text-yellow-500"></i>
+      </button>
+      <span id="saludoUsuario" class="text-sm text-gray-600 dark:text-gray-300 hidden"></span>
+    </div>
+  </div>
+</header>
+
+
+  <main class="max-w-3xl mx-auto p-4 space-y-6">
+
+    <!-- Login -->
+    <section id="login" class="vista block bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-4 text-center">Iniciar Sesión</h2>
+      <input id="nombreUsuario" type="text" placeholder="Escribe tu nombre..." class="w-full p-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-green-500 mb-3 bg-gray-50 dark:bg-gray-700"/>
+      <div class="flex gap-3">
+        <button onclick="iniciarSesion()" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg">
+          <i class="fa-solid fa-door-open mr-2"></i> Entrar
+        </button>
+        <button onclick="entrarAnonimo()" class="flex-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 py-2 rounded-lg">
+          <i class="fa-solid fa-user-ghost mr-2"></i> Entrar anónimo
+        </button>
+      </div>
+    </section>
+
+    <!-- Menu (visible tras login) -->
+    <nav id="menu" class="hidden flex gap-3 justify-center">
+      <button onclick="mostrarVista('principal')" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow"><i class="fa-solid fa-home mr-2"></i>Principal</button>
+      <button onclick="mostrarVista('categorias')" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow"><i class="fa-solid fa-tags mr-2"></i>Categorías</button>
+      <button onclick="mostrarVista('mensajeDia')" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow"><i class="fa-solid fa-star mr-2"></i>Mensaje del Día</button>
+      <button onclick="cerrarSesion()" class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </nav>
+
+    <!-- Principal -->
+    <section id="principal" class="vista hidden">
+      <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 mb-4">
+        <h2 class="text-lg font-semibold mb-3">Publicar un mensaje</h2>
+        <input id="inputMensaje" type="text" placeholder="Escribe tu mensaje de paz..." class="w-full p-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-green-500 mb-3 bg-gray-50 dark:bg-gray-700"/>
+        <div class="flex gap-3 mb-3">
+          <select id="categoria" class="flex-1 p-3 rounded-lg border bg-white dark:bg-gray-700">
+            <option value="Amistad">🤝 Amistad</option>
+            <option value="Respeto">🌸 Respeto</option>
+            <option value="Diversidad">🌍 Diversidad</option>
+            <option value="Empatía">💙 Empatía</option>
+          </select>
+          <button onclick="publicarMensaje()" class="px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+            <i class="fa-solid fa-paper-plane mr-2"></i>Publicar
+          </button>
+        </div>
+      </div>
+
+      <div id="contenedorMensajes" class="space-y-4"></div>
+    </section>
+
+    <!-- Categorías -->
+    <section id="categorias" class="vista hidden">
+      <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 mb-4">
+        <h2 class="text-lg font-semibold mb-3">Mensajes por categoría</h2>
+        <select id="filtroCategoria" onchange="filtrarPorCategoria()" class="w-full p-3 rounded-lg border bg-white dark:bg-gray-700">
+          <option value="Todos">📌 Todos</option>
+          <option value="Amistad">🤝 Amistad</option>
+          <option value="Respeto">🌸 Respeto</option>
+          <option value="Diversidad">🌍 Diversidad</option>
+          <option value="Empatía">💙 Empatía</option>
+        </select>
+      </div>
+      <div id="contenedorCategorias" class="space-y-4"></div>
+    </section>
+
+    <!-- Mensaje del día -->
+    <section id="mensajeDia" class="vista hidden">
+      <h2 class="text-center text-lg font-semibold mb-3">🌟 Mensaje del Día 🌟</h2>
+      <div id="contenedorMensajeDia"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // Datos y configuración
+    let usuarioActual = null;
+    let mensajes = [];
+    const palabrasProhibidas = ["odio","tonto","estupido","estúpido","feo","bruto","asqueroso","idiota","imbecil","imbécil","pendejo","mierda"];
+
+    // LocalStorage: guardar / cargar
+    function guardarDatos() {
+      localStorage.setItem("mensajes", JSON.stringify(mensajes));
+    }
+    function cargarDatos() {
+      const datos = localStorage.getItem("mensajes");
+      if (datos) {
+        try {
+          mensajes = JSON.parse(datos);
+        } catch(e) { mensajes = []; }
+      }
+    }
+
+    // Tema (dark mode) persistente
+    function aplicarTemaGuardado() {
+      const tema = localStorage.getItem("tema");
+      if (tema === "dark") document.documentElement.classList.add("dark");
+      else document.documentElement.classList.remove("dark");
+      actualizarIconoTema();
+    }
+    function toggleTema() {
+      document.documentElement.classList.toggle("dark");
+      const esDark = document.documentElement.classList.contains("dark");
+      localStorage.setItem("tema", esDark ? "dark" : "light");
+      actualizarIconoTema();
+    }
+    function actualizarIconoTema() {
+      const icon = document.getElementById("iconTheme");
+      if (document.documentElement.classList.contains("dark")) {
+        icon.className = "fa-solid fa-sun text-yellow-400";
+      } else {
+        icon.className = "fa-solid fa-moon text-yellow-500";
+      }
+    }
+
+    // Normalizar y detectar palabras prohibidas (con límites de palabra)
+    function contienePalabrasProhibidas(texto) {
+      const normalizado = texto.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      return palabrasProhibidas.some(p => {
+        const palabra = p.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+        const regex = new RegExp(`\\b${palabra}\\b`, "i");
+        return regex.test(normalizado);
+      });
+    }
+
+    
+    // Sesión simple
+    function iniciarSesion() {
+      const nombre = document.getElementById("nombreUsuario").value.trim();
+      if (!nombre) return alert("Por favor escribe tu nombre.");
+      usuarioActual = nombre;
+      postLogin();
+    }
+    function entrarAnonimo() {
+      usuarioActual = "Anonimo";
+      postLogin();
+    }
+    function postLogin() {
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("menu").classList.remove("hidden");
+      document.getElementById("saludoUsuario").classList.remove("hidden");
+      document.getElementById("saludoUsuario").textContent = "Hola, " + usuarioActual;
+      mostrarVista("principal");
+    }
+    function cerrarSesion() {
+      usuarioActual = null;
+      document.getElementById("nombreUsuario").value = "";
+      document.getElementById("login").classList.remove("hidden");
+      document.getElementById("menu").classList.add("hidden");
+      document.getElementById("saludoUsuario").classList.add("hidden");
+      document.getElementById("saludoUsuario").textContent = "";
+      mostrarVista("login");
+    }
+
+    // Navegación entre vistas
+    function mostrarVista(id) {
+      document.querySelectorAll(".vista").forEach(v => v.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      if (id === "categorias") filtrarPorCategoria();
+      if (id === "mensajeDia") mostrarMensajeDelDia();
+    }
+
+    // Publicar mensaje
+    function publicarMensaje() {
+      const input = document.getElementById("inputMensaje");
+      const texto = input.value.trim();
+      const categoria = document.getElementById("categoria").value;
+      if (!texto) return alert("Escribe un mensaje antes de publicarlo.");
+      if (contienePalabrasProhibidas(texto)) return alert("Tu mensaje contiene palabras inapropiadas.");
+      mensajes.push({ texto, categoria, autor: usuarioActual || "Anonimo", likes: 0, comentarios: [] });
+      input.value = "";
+      guardarDatos();
+      mostrarMensajes();
+    }
+
+    // Evitar comentar tu propio mensaje
+    function publicarComentario(i) {
+      const input = document.getElementById(`comentario-${i}`);
+      if (!input) return;
+      const texto = input.value.trim();
+      if (!texto) return alert("Escribe un comentario.");
+      if (contienePalabrasProhibidas(texto)) return alert("Tu comentario contiene palabras inapropiadas.");
+      if (mensajes[i].autor === usuarioActual) return alert("No puedes comentar tu propio mensaje.");
+      mensajes[i].comentarios.push({ texto, autor: usuarioActual || "Anonimo", likes: 0 });
+      input.value = "";
+      guardarDatos();
+      mostrarMensajes();
+    }
+
+    // Likes
+    function darLikeMensaje(i) {
+      mensajes[i].likes++;
+      guardarDatos();
+      mostrarMensajes();
+    }
+    function darLikeComentario(mi, ci) {
+      mensajes[mi].comentarios[ci].likes++;
+      guardarDatos();
+      mostrarMensajes();
+    }
+
+    // Renderizado de mensajes (UI con Tailwind y FontAwesome)
+    function mostrarMensajes() {
+      const contenedor = document.getElementById("contenedorMensajes");
+      contenedor.innerHTML = "";
+      if (mensajes.length === 0) {
+        contenedor.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">Aún no hay mensajes publicados.</p>`;
+        return;
+      }
+      mensajes.forEach((m, i) => {
+        let comentariosHTML = m.comentarios.map((c, j) => `
+          <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+            <div class="flex justify-between items-start gap-3">
+              <div>
+                <p class="text-sm">💬 ${escapeHTML(c.texto)}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-300 mt-1">— ${escapeHTML(c.autor)}</p>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <button onclick="darLikeComentario(${i},${j})" class="inline-flex items-center gap-2 text-red-500 hover:text-red-600">
+                  <i class="fa-solid fa-heart"></i><span class="text-sm">${c.likes}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        // Si el autor es el usuario actual, deshabilitamos el input de comentario
+        const comentarDisabled = (m.autor === usuarioActual) ? 'disabled placeholder="No puedes comentar tu propio mensaje"' : '';
+
+        contenedor.innerHTML += `
+          <article class="bg-white dark:bg-gray-800 shadow rounded-lg p-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-block bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200 text-xs font-semibold px-2 py-1 rounded-full">${escapeHTML(m.categoria)}</span>
+              <div class="text-sm text-gray-500 dark:text-gray-300">— ${escapeHTML(m.autor)}</div>
+            </div>
+            <p class="mt-3 text-base">${escapeHTML(m.texto)}</p>
+            <div class="mt-3 flex items-center gap-3">
+              <button onclick="darLikeMensaje(${i})" class="inline-flex items-center gap-2 text-red-500 hover:text-red-600">
+                <i class="fa-solid fa-heart"></i> <span>${m.likes} Me gusta</span>
+              </button>
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <strong class="text-sm">Comentarios</strong>
+              ${comentariosHTML || `<p class="text-gray-500 dark:text-gray-400 text-sm">Aún no hay comentarios.</p>`}
+
+              <div class="flex gap-2 mt-2">
+                <input type="text" id="comentario-${i}" class="flex-1 p-2 rounded-l-lg border bg-white dark:bg-gray-700 text-sm" placeholder="Escribe un comentario positivo..." ${comentarDisabled} />
+                <button onclick="publicarComentario(${i})" class="bg-green-600 hover:bg-green-700 text-white px-4 rounded-r-lg">
+                  <i class="fa-solid fa-comment"></i> Comentar
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    // Filtrado por categoría
+    function filtrarPorCategoria() {
+      const filtro = document.getElementById("filtroCategoria").value;
+      const contenedor = document.getElementById("contenedorCategorias");
+      contenedor.innerHTML = "";
+      const filtrados = filtro === "Todos" ? mensajes : mensajes.filter(m => m.categoria === filtro);
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">No hay mensajes en esta categoría.</p>`;
+        return;
+      }
+      filtrados.forEach(m => {
+        contenedor.innerHTML += `
+          <article class="bg-white dark:bg-gray-800 shadow rounded-lg p-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-block bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200 text-xs font-semibold px-2 py-1 rounded-full">${escapeHTML(m.categoria)}</span>
+              <div class="text-sm text-gray-500 dark:text-gray-300">— ${escapeHTML(m.autor)}</div>
+            </div>
+            <p class="mt-3">${escapeHTML(m.texto)}</p>
+            <div class="mt-2 text-red-500"><i class="fa-solid fa-heart"></i> ${m.likes}</div>
+          </article>
+        `;
+      });
+    }
+
+    // Mensaje del día (aleatorio al entrar a la vista)
+    function mostrarMensajeDelDia() {
+      const contenedor = document.getElementById("contenedorMensajeDia");
+      contenedor.innerHTML = "";
+      if (mensajes.length === 0) {
+        contenedor.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">Aún no hay mensajes publicados.</p>`;
+        return;
+      }
+      const aleatorio = Math.floor(Math.random() * mensajes.length);
+      const m = mensajes[aleatorio];
+      contenedor.innerHTML = `
+        <article class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 text-center">
+          <span class="inline-block bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200 text-xs font-semibold px-2 py-1 rounded-full">${escapeHTML(m.categoria)}</span>
+          <p class="mt-3 text-lg font-medium">${escapeHTML(m.texto)}</p>
+          <p class="mt-2 text-sm text-gray-500 dark:text-gray-300">— ${escapeHTML(m.autor)}</p>
+          <div class="mt-3 text-red-500"><i class="fa-regular fa-heart"></i> ${m.likes}</div>
+        </article>
+      `;
+    }
+
+    // Escape simple para evitar inyección en el ejemplo (no es un backend)
+    function escapeHTML(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // Inicialización al cargar la página
+    window.onload = () => {
+      aplicarTemaGuardado();
+      cargarDatos();
+      mostrarMensajes();
+    };
+  </script>
+  <!-- ... tu <head> queda igual porque ya tienes SweetAlert2 cargado -->
+
+<script>
+  // Sesión simple
+  function iniciarSesion() {
+    const nombre = document.getElementById("nombreUsuario").value.trim();
+    if (!nombre) {
+      Swal.fire({
+        icon: "warning",
+        title: "Oops...",
+        text: "Por favor escribe tu nombre antes de entrar."
+      });
+      return;
+    }
+    usuarioActual = nombre;
+    Swal.fire({
+      icon: "success",
+      title: "¡Bienvenido/a!",
+      text: "Hola " + usuarioActual + ", qué bueno tenerte aquí 🌿",
+      timer: 2000,
+      showConfirmButton: false
+    });
+    postLogin();
+  }
+
+  function entrarAnonimo() {
+    usuarioActual = "Anónimo";
+    Swal.fire({
+      icon: "info",
+      title: "Modo anónimo",
+      text: "Has entrado como Anónimo. Tus mensajes no mostrarán nombre.",
+      timer: 2000,
+      showConfirmButton: false
+    });
+    postLogin();
+  }
+
+  function cerrarSesion() {
+    usuarioActual = null;
+    document.getElementById("nombreUsuario").value = "";
+    document.getElementById("login").classList.remove("hidden");
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("saludoUsuario").classList.add("hidden");
+    document.getElementById("saludoUsuario").textContent = "";
+    mostrarVista("login");
+
+    Swal.fire({
+      icon: "info",
+      title: "Sesión cerrada",
+      text: "Has cerrado sesión correctamente.",
+      timer: 1500,
+      showConfirmButton: false
+    });
+  }
+
+  // Publicar mensaje
+  function publicarMensaje() {
+    const input = document.getElementById("inputMensaje");
+    const texto = input.value.trim();
+    const categoria = document.getElementById("categoria").value;
+    if (!texto) {
+      Swal.fire({
+        icon: "warning",
+        title: "Mensaje vacío",
+        text: "Escribe un mensaje antes de publicarlo."
+      });
+      return;
+    }
+    if (contienePalabrasProhibidas(texto)) {
+      Swal.fire({
+        icon: "error",
+        title: "Mensaje inapropiado",
+        text: "Tu mensaje contiene palabras que no están permitidas."
+      });
+      return;
+    }
+    mensajes.push({ texto, categoria, autor: usuarioActual || "Anónimo", likes: 0, comentarios: [] });
+    input.value = "";
+    guardarDatos();
+    mostrarMensajes();
+    Swal.fire({
+      icon: "success",
+      title: "Publicado ✅",
+      text: "Tu mensaje se ha compartido con éxito.",
+      timer: 1500,
+      showConfirmButton: false
+    });
+  }
+
+  // Publicar comentario
+  function publicarComentario(i) {
+    const input = document.getElementById(`comentario-${i}`);
+    if (!input) return;
+    const texto = input.value.trim();
+    if (!texto) {
+      Swal.fire({
+        icon: "warning",
+        title: "Comentario vacío",
+        text: "Escribe algo antes de comentar."
+      });
+      return;
+    }
+    if (contienePalabrasProhibidas(texto)) {
+      Swal.fire({
+        icon: "error",
+        title: "Comentario inapropiado",
+        text: "Tu comentario contiene palabras que no están permitidas."
+      });
+      return;
+    }
+    if (mensajes[i].autor === usuarioActual) {
+      Swal.fire({
+        icon: "info",
+        title: "No permitido",
+        text: "No puedes comentar tu propio mensaje."
+      });
+      return;
+    }
+    mensajes[i].comentarios.push({ texto, autor: usuarioActual || "Anónimo", likes: 0 });
+    input.value = "";
+    guardarDatos();
+    mostrarMensajes();
+    Swal.fire({
+      icon: "success",
+      title: "Comentario agregado",
+      text: "Tu comentario se publicó correctamente.",
+      timer: 1200,
+      showConfirmButton: false
+    });
+  }
+</script>
+
+</body>
+</html>
